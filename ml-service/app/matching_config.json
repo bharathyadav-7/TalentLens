@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "embeddingModel": "BAAI/bge-small-en-v1.5",
+  "weights": {
+    "skillOverlap": 0.50,
+    "semanticSimilarity": 0.35,
+    "experienceFit": 0.15
+  },
+  "embeddingInputs": {
+    "candidate": ["skills", "experience.description", "projects"],
+    "job": ["title", "description", "requiredSkills"]
+  }
+}

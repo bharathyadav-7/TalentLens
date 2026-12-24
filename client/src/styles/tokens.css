@@ -1,0 +1,21 @@
+/* Single source of truth for TalentLens design tokens */
+:root {
+  --color-bg: #0b1020;
+  --color-primary: #6366f1;
+  --color-secondary: #8b5cf6;
+  --color-accent: #22d3ee;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-text: #f8fafc;
+  --color-muted: #94a3b8;
+
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-hover: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-blur: 16px;
+  --glass-radius: 16px;
+  --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+
+  --transition-subtle: 200ms ease;
+}
