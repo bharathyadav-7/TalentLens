@@ -4,7 +4,9 @@ import { z } from 'zod';
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
-  CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
+  // Single URL or comma-separated list (e.g. https://talentlens.vercel.app,http://localhost:5173)
+  CLIENT_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  COOKIE_SAME_SITE: z.enum(['lax', 'none', 'strict']).optional(),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   JWT_ACCESS_SECRET: z
     .string()
@@ -18,6 +20,10 @@ const envSchema = z.object({
   ML_SERVICE_SECRET: z
     .string()
     .min(16, 'ML_SERVICE_SECRET must be at least 16 characters'),
+  // Brevo HTTP API (required at runtime when sending OTP / confirmation emails)
+  BREVO_API_KEY: z.string().optional().default(''),
+  BREVO_SENDER_EMAIL: z.string().optional().default(''),
+  BREVO_SENDER_NAME: z.string().optional().default('TalentLens'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -33,4 +39,16 @@ if (parsed.data.JWT_ACCESS_SECRET === parsed.data.JWT_REFRESH_SECRET) {
   throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be different');
 }
 
-export const env = parsed.data;
+const allowedOrigins = parsed.data.CLIENT_ORIGIN.split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const cookieSameSite =
+  parsed.data.COOKIE_SAME_SITE ||
+  (parsed.data.NODE_ENV === 'production' ? 'none' : 'lax');
+
+export const env = {
+  ...parsed.data,
+  ALLOWED_ORIGINS: allowedOrigins,
+  RESOLVED_COOKIE_SAME_SITE: cookieSameSite,
+};

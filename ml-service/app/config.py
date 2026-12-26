@@ -46,4 +46,12 @@ def load_matching_config() -> dict:
 def load_skill_aliases() -> dict[str, str]:
     alias_path = APP_DIR / "skill_aliases.json"
     with alias_path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+        raw = json.load(f)
+    return {k.strip().lower(): v.strip().lower() for k, v in raw.items()}
+
+
+@lru_cache
+def load_skills_catalog() -> list[str]:
+    catalog_path = APP_DIR / "skills_catalog.json"
+    with catalog_path.open("r", encoding="utf-8") as f:
+        return [s.strip().lower() for s in json.load(f)]

@@ -34,3 +34,25 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   req.user = user;
   next();
 });
+
+export const optionalAuth = asyncHandler(async (req, _res, next) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) {
+    return next();
+  }
+
+  const token = header.slice(7).trim();
+  if (!token) return next();
+
+  try {
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    if (payload.type === 'access' && payload.sub) {
+      const user = await User.findById(payload.sub);
+      if (user) req.user = user;
+    }
+  } catch {
+    // Public routes remain accessible even with a stale optional token
+  }
+
+  next();
+});

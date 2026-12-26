@@ -1,6 +1,8 @@
 import hmac
 from fastapi import Depends, FastAPI, Header, HTTPException, status
+
 from app.config import get_settings, load_matching_config
+from app.routes import match, resume
 
 app = FastAPI(
     title="TalentLens ML Service",
@@ -35,3 +37,14 @@ def internal_ping() -> dict[str, str]:
 @app.get("/internal/matching-config", dependencies=[Depends(verify_internal_secret)])
 def get_matching_config() -> dict:
     return load_matching_config()
+
+
+app.include_router(
+    resume.router,
+    dependencies=[Depends(verify_internal_secret)],
+)
+
+app.include_router(
+    match.router,
+    dependencies=[Depends(verify_internal_secret)],
+)

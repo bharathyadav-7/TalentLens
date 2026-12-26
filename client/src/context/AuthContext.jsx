@@ -42,11 +42,18 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  // Registration now sends a 6-digit OTP; no session is created until verified.
   const register = useCallback(async (payload) => {
-    const data = await authApi.register(payload);
-    setAccessToken(data.accessToken);
-    setUser(data.user);
-    return data.user;
+    return authApi.register(payload);
+  }, []);
+
+  const verifyEmail = useCallback(async ({ email, code }) => {
+    const data = await authApi.verifyEmail({ email, code });
+    if (data.accessToken && data.user) {
+      setAccessToken(data.accessToken);
+      setUser(data.user);
+    }
+    return data;
   }, []);
 
   const logout = useCallback(async () => {
@@ -59,7 +66,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, register, verifyEmail, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

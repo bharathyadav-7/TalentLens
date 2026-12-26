@@ -50,24 +50,25 @@ function signRefreshToken(userId) {
   );
 }
 
+function getCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: env.NODE_ENV === 'production',
+    sameSite: env.RESOLVED_COOKIE_SAME_SITE,
+    path: '/api/auth',
+  };
+}
+
 export function setRefreshCookie(res, token) {
   const maxAge = parseDurationToMs(env.JWT_REFRESH_EXPIRES_IN);
   res.cookie(REFRESH_COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/api/auth',
+    ...getCookieOptions(),
     maxAge,
   });
 }
 
 export function clearRefreshCookie(res) {
-  res.clearCookie(REFRESH_COOKIE_NAME, {
-    httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/api/auth',
-  });
+  res.clearCookie(REFRESH_COOKIE_NAME, getCookieOptions());
 }
 
 export async function createRefreshSession(userId) {
@@ -124,10 +125,10 @@ export async function rotateRefreshSession(rawToken) {
   }
 
   const user = await User.findById(stored.userId);
-  if (!user) {
+  if (!user || !user.isVerified) {
     stored.revokedAt = new Date();
     await stored.save();
-    throw new ApiError(401, 'User no longer exists');
+    throw new ApiError(401, 'User session is no longer valid');
   }
 
   const { rawToken: nextRawToken, tokenHash: nextTokenHash } =
@@ -147,6 +148,13 @@ export async function revokeRefreshSession(rawToken) {
   const tokenHash = hashToken(rawToken);
   await RefreshToken.updateOne(
     { tokenHash, revokedAt: null },
+    { $set: { revokedAt: new Date() } }
+  );
+}
+
+export async function revokeAllUserSessions(userId) {
+  await RefreshToken.updateMany(
+    { userId, revokedAt: null },
     { $set: { revokedAt: new Date() } }
   );
 }

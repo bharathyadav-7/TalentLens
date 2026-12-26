@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
+import { ToastProvider } from './context/ToastContext';
 import './styles/index.css';
 
 const queryClient = new QueryClient({
@@ -18,7 +19,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
-        <App />
+        <ToastProvider>
+          <App />
+        </ToastProvider>
       </MotionConfig>
     </QueryClientProvider>
   </React.StrictMode>

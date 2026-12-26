@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { User } from '../src/models/User.js';
-import { clearTestDB, startTestDB, stopTestDB } from './setup.js';
+import { clearTestDB, createVerifiedUser, startTestDB, stopTestDB } from './setup.js';
 
 let app;
 
@@ -18,13 +18,7 @@ afterAll(async () => {
 });
 
 async function registerUser(email, role) {
-  const res = await request(app).post('/api/auth/register').send({
-    name: `${role} user`,
-    email,
-    password: 'Password123',
-    role,
-  });
-  return { user: res.body.user, token: res.body.accessToken };
+  return createVerifiedUser({ email, role });
 }
 
 describe('RBAC and Ownership Middleware', () => {

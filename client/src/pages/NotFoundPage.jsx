@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Button } from '../components/ui/Button';
-import { GlassCard } from '../components/ui/GlassCard';
+import { Button, Card } from '../components/ui';
 
 export function NotFoundPage() {
   return (
     <div className="mx-auto max-w-md py-12 text-center">
-      <GlassCard className="space-y-4">
+      <Card className="space-y-4">
         <p className="text-sm font-semibold uppercase tracking-widest text-accent">
           404
         </p>
@@ -16,7 +15,7 @@ export function NotFoundPage() {
         <Link to="/" className="inline-block">
           <Button variant="secondary">Back to home</Button>
         </Link>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

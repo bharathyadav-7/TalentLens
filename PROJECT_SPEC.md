@@ -1,6 +1,6 @@
 # TalentLens — Project Specification
 
-> Status: **Decisions Incorporated — Awaiting Final Approval** (no application code written yet)
+> Status: **Phase 8 Complete — Auth Upgrades & Deployment Ready**
 
 ---
 
@@ -474,3 +474,14 @@ Each phase ends with clear **how to test** steps and a **plain-English explanati
 5. **Extracted resume text visibility:** `resumeExtractedText` is visible **only** to the candidate. Recruiters see only the reviewed, structured profile for candidates who applied to their jobs.
 6. **Database:** MongoDB Atlas free cluster, connection string read from `MONGODB_URI` in `.env` (automated tests use `mongodb-memory-server`).
 7. **Embedding input scope:** **Only** `skills`, `experience` descriptions, and `projects`. Exclude `name`, contact details, college name, `headline`, `summary`, and all other personal information.
+8. **Phase 8 Auth upgrades (A & B):**
+   - Registration accepts **only `@gmail.com`** addresses (validated on client and server).
+   - Passwords must be **8–64 characters** with uppercase, lowercase, number, and special character (live checklist on client), hashed with bcrypt.
+   - **6-digit email OTP** via **Brevo HTTP API** (`BREVO_API_KEY` in `.env`): stored **hashed** (`SHA-256` with random per-OTP salt + `timingSafeEqual`), **10-minute expiry** (MongoDB TTL), **single-use**, **max 5 attempts**, **60s resend cooldown + max 5 OTPs/hour**, and **purpose-separated** (`verify_email` vs. `reset_password`).
+   - Login is **blocked (`403`)** until Gmail is verified.
+   - **Forgot password** returns an **identical `200` response** whether or not the email exists (anti-enumeration), revokes **all** active `RefreshToken` sessions after reset, and sends a **confirmation email**.
+9. **Phase 8 Deployment & Demo Seed (C):**
+   - Client on **Vercel** (`client/vercel.json` SPA rewrites), `server` and `ml-service` (`Dockerfile`) on **Render** (`render.yaml` Blueprint), database on **MongoDB Atlas M0**, email via **Brevo HTTP API**.
+   - Cross-site production cookies use `SameSite=None; Secure` (`trust proxy: 1` behind Render); CORS accepts exact allowlisted `CLIENT_ORIGIN` (comma-separated).
+   - Health checks: `GET /api/health` (server) and `GET /health` (ml-service).
+   - Pre-verified **fake** demo accounts seeded via `npm --prefix server run seed` (idempotent).
