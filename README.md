@@ -1,5 +1,5 @@
 # TalentLens
-
+🔗 **Live demo:** https://talent-lens-jade.vercel.app/
 TalentLens is a full-stack, explainable AI recruitment platform built by a CS undergraduate to be easy to audit, test, and explain in interviews.
 
 ### The Problem It Solves
